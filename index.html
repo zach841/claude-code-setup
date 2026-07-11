@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I Use Claude Code — a menu to steal from</title>
+<meta name="description" content="A plain-English menu of my Claude Code setup — rules, memory, skills, browser control, always-on automation, Google Cloud, and safety checks. Take what's useful, ignore the rest.">
+<style>
+  :root {
+    --paper: #eef1f1;
+    --surface: #ffffff;
+    --surface-2: #f5f7f7;
+    --ink: #131a1a;
+    --ink-soft: #38494a;
+    --muted: #62777a;
+    --line: #dbe2e2;
+    --line-strong: #c3cfcf;
+    --accent: #0d8a80;
+    --accent-ink: #0a6560;
+    --accent-wash: #dcefed;
+    --easy: #2f8a4c;
+    --easy-wash: #e0f0e4;
+    --mid: #a86611;
+    --mid-wash: #f6ecd7;
+    --hard: #b03a54;
+    --hard-wash: #f6e0e4;
+    --shadow: 0 1px 2px rgba(19,26,26,.05), 0 6px 20px rgba(19,26,26,.05);
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0d1212; --surface: #141b1b; --surface-2: #101616;
+      --ink: #e9efef; --ink-soft: #bcc9c9; --muted: #839799;
+      --line: #263030; --line-strong: #33403f;
+      --accent: #2fd1c2; --accent-ink: #7ee6db; --accent-wash: #103330;
+      --easy: #5fc47f; --easy-wash: #12291a; --mid: #e0b055; --mid-wash: #2b2312;
+      --hard: #ef7f95; --hard-wash: #2d151b;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1212; --surface: #141b1b; --surface-2: #101616;
+    --ink: #e9efef; --ink-soft: #bcc9c9; --muted: #839799;
+    --line: #263030; --line-strong: #33403f;
+    --accent: #2fd1c2; --accent-ink: #7ee6db; --accent-wash: #103330;
+    --easy: #5fc47f; --easy-wash: #12291a; --mid: #e0b055; --mid-wash: #2b2312;
+    --hard: #ef7f95; --hard-wash: #2d151b;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #eef1f1; --surface: #ffffff; --surface-2: #f5f7f7;
+    --ink: #131a1a; --ink-soft: #38494a; --muted: #62777a;
+    --line: #dbe2e2; --line-strong: #c3cfcf;
+    --accent: #0d8a80; --accent-ink: #0a6560; --accent-wash: #dcefed;
+    --easy: #2f8a4c; --easy-wash: #e0f0e4; --mid: #a86611; --mid-wash: #f6ecd7;
+    --hard: #b03a54; --hard-wash: #f6e0e4;
+    --shadow: 0 1px 2px rgba(19,26,26,.05), 0 6px 20px rgba(19,26,26,.05);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* theme toggle */
+  .theme-toggle {
+    position: fixed; top: 18px; right: 18px; z-index: 10;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+    color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: var(--shadow);
+  }
+  .theme-toggle:hover { border-color: var(--line-strong); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* header */
+  header { padding: 72px 0 40px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent-ink); margin: 0 0 18px;
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 56px); line-height: 1.02; letter-spacing: -.02em;
+    font-weight: 800; margin: 0 0 20px; text-wrap: balance; max-width: 16ch;
+  }
+  .lede { font-size: clamp(17px, 2.1vw, 20px); color: var(--ink-soft); max-width: 62ch; margin: 0; }
+
+  /* legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 34px; padding-top: 26px;
+    border-top: 1px solid var(--line); align-items: center;
+  }
+  .legend .lg-label {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .tier {
+    display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono);
+    font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 4px 10px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .tier .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .tier.easy { color: var(--easy); background: var(--easy-wash); }
+  .tier.easy .dot { background: var(--easy); }
+  .tier.mid { color: var(--mid); background: var(--mid-wash); }
+  .tier.mid .dot { background: var(--mid); }
+  .tier.hard { color: var(--hard); background: var(--hard-wash); }
+  .tier.hard .dot { background: var(--hard); }
+
+  /* start-here path */
+  .path {
+    margin-top: 40px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 28px 30px; box-shadow: var(--shadow);
+  }
+  .path h2 {
+    font-size: 15px; font-family: var(--font-mono); letter-spacing: .04em;
+    text-transform: uppercase; color: var(--accent-ink); margin: 0 0 18px;
+  }
+  .steps { display: grid; gap: 14px; margin: 0; padding: 0; counter-reset: step; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: baseline; }
+  .steps li::before {
+    counter-increment: step; content: counter(step); font-family: var(--font-mono);
+    font-weight: 700; font-size: 13px; color: var(--accent); background: var(--accent-wash);
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  }
+  .steps b { color: var(--ink); font-weight: 650; }
+  .steps span { color: var(--muted); }
+
+  /* sections */
+  section { margin-top: 64px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 6px; }
+  .sec-num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+  .sec-head h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -.01em; font-weight: 750; margin: 0; }
+  .sec-desc { color: var(--muted); margin: 0 0 28px 0; max-width: 66ch; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 12px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .card.full { grid-column: 1 / -1; }
+  .card h3 { font-size: 18px; letter-spacing: -.01em; margin: 0; font-weight: 680; text-wrap: balance; }
+  .card .tag-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-soft);
+    background: var(--surface-2); border: 1px solid var(--line); padding: 3px 8px;
+    border-radius: 6px; white-space: nowrap;
+  }
+  .card p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+  .card .why { color: var(--muted); font-size: 13.5px; }
+  .start {
+    margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line);
+    font-size: 13px; color: var(--ink-soft); line-height: 1.5;
+  }
+  .start b { color: var(--accent-ink); font-weight: 600; }
+  code {
+    font-family: var(--font-mono); font-size: .86em; background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink);
+  }
+
+  footer { margin-top: 80px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+  footer b { color: var(--ink-soft); }
+  footer p { max-width: 70ch; }
+  a { color: var(--accent-ink); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Switch color theme">theme</button>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">My Claude Code setup · take what's useful</p>
+    <h1>How I use Claude Code</h1>
+    <p class="lede">Claude Code is the command-line version of Claude — it can read and write files, run commands, and use your apps, not just chat. Over time I've built a bunch of pieces on top of it so it actually runs parts of my day. This is all of them, laid out like a menu. Take whatever's useful and skip the rest. Each item says what it does, why it's worth it, and how to start. The colored labels tell you roughly how much effort each one is.</p>
+
+    <div class="legend">
+      <span class="lg-label">Effort</span>
+      <span class="tier easy"><span class="dot"></span>Quick win · under an hour</span>
+      <span class="tier mid"><span class="dot"></span>Project · an afternoon</span>
+      <span class="tier hard"><span class="dot"></span>Bigger build · ongoing setup</span>
+    </div>
+
+    <div class="path">
+      <h2>If you only do four things, do these — in this order</h2>
+      <ol class="steps">
+        <li><span><b>Write a rulebook.</b> A file Claude reads at the start of every session, with how you want it to behave. This is the single biggest win. Everything else is optional.</span></li>
+        <li><span><b>Give it a memory.</b> A few notes it can carry between sessions so it stops forgetting who you are and how you like to work.</span></li>
+        <li><span><b>Add a couple of safety checks.</b> Rules it can't skip — like "don't let me push broken code." These run automatically.</span></li>
+        <li><span><b>Save it all in one folder</b> that's backed up online, so a new laptop is a five-minute setup and nothing ever gets lost.</span></li>
+      </ol>
+    </div>
+  </header>
+
+  <!-- 1 FOUNDATION -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>The foundation</h2></div>
+    <p class="sec-desc">The rules and structure that shape every conversation, on every machine. This is where nearly all the value is — do this before anything fancy.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">works on its own</span></div>
+        <h3>A rulebook Claude reads every time</h3>
+        <p>A plain text file that gets loaded into every session automatically. Mine tells Claude how I want it to work: take initiative and just do the task instead of handing it back, use bullet points not walls of text, here's my tone, here's the software I use.</p>
+        <p class="why">Why it's worth it: it's the difference between re-explaining yourself every single time and Claude just knowing your defaults. Start with a handful of rules and add to it whenever you catch yourself repeating something.</p>
+        <div class="start"><b>Start:</b> make a file called <code>CLAUDE.md</code> in your Claude settings folder. Add five to ten rules you keep repeating.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">a habit, not a tool</span></div>
+        <h3>Say what "done" looks like, then prove it</h3>
+        <p>Two rules that live in the rulebook but change everything. Before Claude builds something, have it write a short checklist of what "working" means. After it builds, make it actually test the thing — run it, open it, check the result — instead of just saying "done."</p>
+        <p class="why">Why it's worth it: AI will happily tell you something works when it doesn't. Making "prove it" a standing rule catches that before it bites you.</p>
+        <div class="start"><b>Start:</b> add a "check your work before saying done" line to your rulebook. That's it.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">a backed-up folder</span></div>
+        <h3>Keep your whole setup in one backed-up folder</h3>
+        <p>Put your rulebook, your safety checks, and your custom add-ons into a single folder that syncs to GitHub (a free code-hosting site). Set it up so editing the files also updates the backup automatically. A brand-new computer is then one download plus a short setup step.</p>
+        <p class="why">Why it's worth it: your setup becomes crash-proof, has a full history you can roll back, and is easy to share. This very page exists because my setup was already in one of these folders.</p>
+        <div class="start"><b>Start:</b> once you have a rulebook and a check or two, move them into a folder and back it up to GitHub.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">a mindset</span></div>
+        <h3>Match the effort to the stakes</h3>
+        <p>Decide up front how careful a given build needs to be. A throwaway script gets a quick sanity check. Anything touching money or customers gets real testing and a trial run first. Software you'd sell gets the full treatment. Never the other way around.</p>
+        <p class="why">Why it's worth it: it stops you from either shipping fragile code that matters, or drowning a five-minute script in unnecessary process.</p>
+        <div class="start"><b>Start:</b> jot down three levels — "low / medium / high stakes" — and point your rulebook at them.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2 MEMORY -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Giving it a memory</h2></div>
+    <p class="sec-desc">By default Claude forgets everything when a session ends. A small set of notes it can save and look up fixes that. This is the second-biggest win after the rulebook.</p>
+    <div class="grid">
+
+      <div class="card full">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">works on its own</span><span class="chip">just text files</span></div>
+        <h3>A memory that survives between sessions</h3>
+        <p>A folder of small notes — one fact per note. It's split into three layers so it stays fast. A short <b>always-on</b> file holds the handful of things that matter every time (who I am, my key rules). A separate <b>index</b> lists everything else, and Claude only pulls up a note when it's actually relevant. Finished or outdated notes get moved to an <b>archive</b>.</p>
+        <p class="why">Why it's worth it: dumping everything into memory either overwhelms Claude or gets ignored. Splitting "always relevant" from "look it up when needed" keeps the important stuff instant and the rest searchable — without slowing every conversation down.</p>
+        <div class="start"><b>Start:</b> make a memory folder with one always-on file. Add a rule: "check the memory folder before assuming you don't know something." Write notes as you go, and keep the always-on file short.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">needs: scheduled tasks</span></div>
+        <h3>Back it up and keep it tidy</h3>
+        <p>An automatic nightly copy of the memory to an online backup, plus a weekly check that warns me if the always-on file is getting bloated (a sign junk is creeping into the part that loads every time).</p>
+        <p class="why">Why it's worth it: memory is only useful if you trust it. Backups make it safe to delete freely, and the size check keeps the important part fast.</p>
+        <div class="start"><b>Start:</b> optional — add it once the memory is genuinely valuable. A nightly backup to GitHub is enough to begin.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">a habit</span></div>
+        <h3>Every correction, saved once</h3>
+        <p>When you correct Claude — "no, always do it this way" — have it save that as a note, along with <i>why</i>. The correction sticks instead of vanishing when the session ends.</p>
+        <p class="why">Why it's worth it: this is how the whole thing compounds. Every correction you bother to save is one you never have to give twice.</p>
+        <div class="start"><b>Start:</b> next time you correct something, say "remember that." Then glance at what it wrote down.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3 SKILLS & PLUGINS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Add-ons and connections</h2></div>
+    <p class="sec-desc">"Skills" are ready-made abilities Claude loads only when they're relevant. Some you install with one click; the real power is writing your own for the tools you use every day. "Connections" plug Claude straight into your apps.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">one-click install</span></div>
+        <h3>Ready-made add-ons worth grabbing</h3>
+        <p>A few I use: one that lets me message Claude from my phone and get replies, one that makes it design good-looking web pages instead of generic ones, and one that researches what people are actually saying online right now (Reddit, forums, YouTube, and so on).</p>
+        <p class="why">Why it's worth it: zero building required. Install, turn on, done.</p>
+        <div class="start"><b>Start:</b> type <code>/plugin</code> in Claude Code and browse what's available.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">already built in</span></div>
+        <h3>Built-in abilities most people miss</h3>
+        <p>Ones I reach for constantly: deep research (goes and reads lots of sources, then writes up a fact-checked answer with links), a code reviewer that double-checks changes, a chart-maker that produces clean visuals, and a scheduler for recurring tasks.</p>
+        <p class="why">Why it's worth it: these ship with Claude Code and most people never find them.</p>
+        <div class="start"><b>Start:</b> type <code>/</code> to see the list. Try the research one on a real question.</div>
+      </div>
+
+      <div class="card full">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">works on its own</span><span class="chip">the real payoff</span></div>
+        <h3>Teach it your own tools</h3>
+        <p>A custom skill is just a short instruction file — "use this when I ask about X, and here's how" — plus any helper scripts. Claude loads it only when it's relevant. Mine wrap the systems I live in: one drives my customer database, one knows my email accounts so it never touches the wrong one, one writes emails in my exact voice and always shows me a draft first, one pulls a customer's full history from every system at once, and one reads an error alert and fixes the thing that broke.</p>
+        <p class="why">Why it's worth it: this is where a general assistant becomes <i>your</i> assistant. Each skill captures the know-how of a tool — the quirks, the right way to do it, the order that's safe — so you stop re-teaching it. Yours will be about your work, not mine; the pattern transfers even though the details won't.</p>
+        <div class="start"><b>Start:</b> pick the tool you paste the same instructions about most often. Write those instructions into a skill file. Improve it over time.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">connect your apps</span></div>
+        <h3>Plug Claude into your apps</h3>
+        <p>These connections let Claude read and act inside real services. I have my email, calendar, cloud files, spreadsheets, customer database, and ad accounts wired in — so Claude just does the thing instead of me exporting data and pasting it in.</p>
+        <p class="why">Why it's worth it: it's the difference between "here's what to do in Gmail" and Claude actually doing it. Keep anything that <i>changes</i> data behind an approval prompt at first.</p>
+        <div class="start"><b>Start:</b> connect apps from your Claude settings. Begin with read-only, like calendar or email.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4 BROWSER -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Letting it use a web browser</h2></div>
+    <p class="sec-desc">Giving Claude control of a real browser — clicking, reading pages, taking screenshots, using sites you're already logged into. After the rulebook and memory, this is the most useful thing I've added.</p>
+    <div class="grid">
+
+      <div class="card full">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">works on its own</span></div>
+        <h3>Let Claude drive your actual Chrome</h3>
+        <p>A tool that connects to the Chrome already running on your computer and controls it — clicks a button, reads what's on the page, takes a screenshot, fills a form. It handles sites that block the usual automation tricks, and it opens in a separate background window so it never grabs focus from what you're doing.</p>
+        <p class="why">Why it's worth it: it uses the browser you're <i>already signed into</i>, so anything you can do while logged in, it can do too — no re-logging-in, no separate empty browser. It's the escape hatch for every "there's no other way to do this" task.</p>
+        <div class="start"><b>Start:</b> install the browser tool, turn on Chrome's remote-control setting, and try a simple task. The loop is: screenshot, look, click, screenshot again.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">optional · online</span></div>
+        <h3>A browser in the cloud</h3>
+        <p>The same idea, but pointed at a browser running online instead of on your machine — useful for tasks you want to run unattended, in parallel, or kept away from your own computer.</p>
+        <p class="why">Why it's worth it: for anything that should run on its own or many-at-once, you don't want it fighting over your local browser window.</p>
+        <div class="start"><b>Start:</b> only when you have that need. Your own Chrome covers most day-to-day tasks.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5 ALWAYS-ON -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>The always-on machine</h2></div>
+    <p class="sec-desc">My most involved piece: a second computer that never sleeps and runs all the scheduled work, so my laptop stays a laptop. This whole section is optional — but it's what turns Claude from a thing you chat with into something that just runs in the background. Everything here needs a spare computer you can leave on.</p>
+    <div class="grid">
+
+      <div class="card full">
+        <div class="tag-row"><span class="tier hard"><span class="dot"></span>Bigger build</span><span class="chip">needs: a spare computer</span></div>
+        <h3>Two computers, with clear jobs</h3>
+        <p>One computer I actually work on (my laptop), and one that's always on — an old laptop, lid closed, plugged in, set to never sleep. The always-on one runs every scheduled and long-running task; the laptop is just for hands-on work. A simple rule keeps them from both running the same job.</p>
+        <p class="why">Why it's worth it: automation that only runs when your laptop happens to be open isn't really automation. Handing it to a dedicated always-on machine is what makes "runs every morning at 7" actually true.</p>
+        <div class="start"><b>Start:</b> repurpose any spare computer. Turn off sleep while plugged in. A cheap always-on cloud server works too — you just lose the "already logged in" browser trick.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">needs: a spare computer</span></div>
+        <h3>Reach it from anywhere</h3>
+        <p>Both computers join a small private network, so I can securely connect to the always-on one from anywhere — a coffee shop, on the road — as if it were sitting next to me. No complicated network setup.</p>
+        <p class="why">Why it's worth it: the always-on machine is useless if you can't get to it. This makes it feel local from wherever you are.</p>
+        <div class="start"><b>Start:</b> install a mesh-network app (I use Tailscale) on both. About fifteen minutes.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">needs: a spare computer</span></div>
+        <h3>Keep their files in sync</h3>
+        <p>My notes and memory automatically copy back and forth between the two computers over that private network — no cloud drive in the middle. Edit on the laptop, and the always-on jobs see the change seconds later.</p>
+        <p class="why">Why it's worth it: both machines need the same memory and reference files. Direct syncing avoids the quirks that cloud drives can cause with automated tasks.</p>
+        <div class="start"><b>Start:</b> install a file-sync app (I use Syncthing) on both and share one folder.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">needs: a spare computer</span></div>
+        <h3>Tasks that run on a schedule</h3>
+        <p>The always-on machine runs a whole set of jobs on timers — data updates, daily summaries, monitors, health checks. Many of them are full Claude runs that actually think about the work, not just simple scripts. Each is built to be safe to run twice.</p>
+        <p class="why">Why it's worth it: this is the actual payoff. Everything above exists so these run reliably. "Claude, but it also just does things at 7am without me" lives here.</p>
+        <div class="start"><b>Start:</b> pick one thing you do by hand every morning. Set it to run on a schedule and email you the result.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier hard"><span class="dot"></span>Bigger build</span><span class="chip">needs: a spare computer</span></div>
+        <h3>A watchdog so nothing fails silently</h3>
+        <p>Something that checks, every few minutes, two things: is the always-on machine reachable, and is every job healthy? Each job leaves a little "I ran fine" marker; the watchdog notices if one goes stale and emails me — once per problem, plus a note when it recovers.</p>
+        <p class="why">Why it's worth it: automation that breaks quietly is worse than no automation. The rule is: every job leaves a signal, and you get an email when one stops — not a nasty surprise weeks later.</p>
+        <div class="start"><b>Start:</b> have each job update a timestamp when it succeeds. One checker looks for stale ones and emails you.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier hard"><span class="dot"></span>Bigger build</span><span class="chip">needs: a spare computer</span></div>
+        <h3>A dedicated browser for the robots</h3>
+        <p>The always-on machine runs its own separate Chrome, logged into the accounts the jobs need, kept apart from any browser I'm using myself. When several tasks want it at once, a simple "one at a time" lock stops them from stepping on each other.</p>
+        <p class="why">Why it's worth it: once both scheduled jobs and hands-on sessions want a logged-in browser, you need one that runs on the always-on machine (not popping windows on your laptop) and a way to keep them from clobbering each other's work.</p>
+        <div class="start"><b>Start:</b> advanced — only worth it once several things need to share one logged-in browser. A solo setup can skip the lock.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 6 GOOGLE CLOUD -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Google Cloud (rented always-on)</h2></div>
+    <p class="sec-desc">Where recurring work runs when it shouldn't depend on any one computer being awake. Think of it as an always-on machine you rent instead of own. It works alongside the spare computer above: the spare handles anything needing a logged-in browser or local files, while Google Cloud handles small always-on programs and scheduled tasks.</p>
+    <div class="grid">
+
+      <div class="card full">
+        <div class="tag-row"><span class="tier hard"><span class="dot"></span>Bigger build</span><span class="chip">needs: a Google Cloud account</span></div>
+        <h3>Run small programs and jobs in the cloud</h3>
+        <p>Google Cloud Run hosts two kinds of things. <b>Services</b> stay ready to respond — for example, a small program that listens for a "payment received" ping from another app and reacts. <b>Jobs</b> run once and stop — a scheduled batch of work. Both wind down to nothing when idle, so sitting unused costs essentially zero.</p>
+        <p class="why">Why it's worth it: it's the rented half of "always on." Something that needs to be reachable 24/7, or a nightly job, shouldn't hinge on a laptop being open — and unlike a spare machine, it needs no hardware and stays up while you travel.</p>
+        <div class="start"><b>Start:</b> package one script and deploy it. Claude Code has a built-in guide that walks through the mechanics. Begin with a job you already run by hand.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">needs: a Google Cloud account</span></div>
+        <h3>A reliable timer in the cloud</h3>
+        <p>Google Cloud Scheduler kicks off those cloud jobs on a schedule — with automatic retries and no machine to babysit. I use it to check my monitors every fifteen minutes and start nightly jobs.</p>
+        <p class="why">Why it's worth it: a schedule that survives reboots, machine swaps, and travel. It's the timer part of the always-on machine, without the machine.</p>
+        <div class="start"><b>Start:</b> point a scheduled trigger at one of your cloud programs.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">needs: a Google Cloud account</span></div>
+        <h3>Log in the right way, once</h3>
+        <p>Don't hook Claude up to the cloud using your personal Google login — it'll nag you to re-approve every session. Instead, create a dedicated "robot account" per project with only the permissions it needs, and store its key locally. Deploys then just work, quietly.</p>
+        <p class="why">Why it's worth it: the difference between fighting a login prompt every session and never seeing one. It's also the guardrail that stops you from accidentally deploying to the wrong project.</p>
+        <div class="start"><b>Start:</b> create one robot account with deploy permissions, and set it as the default for that project.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">optional</span></div>
+        <h3>A place to remember progress</h3>
+        <p>Small cloud storage so jobs remember what they've already done and can pick up after a crash — a tiny database for "I've handled up to here," and a bucket for files and those health-check markers. The cloud version of keeping notes on disk instead of in your head.</p>
+        <p class="why">Why it's worth it: a job that can't remember what it already did will double-send, double-charge, or redo work. A little memory makes re-runs safe.</p>
+        <div class="start"><b>Start:</b> only when a job needs to not repeat itself. One small record or one storage bucket is enough.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 7 HOOKS -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Automatic safety checks</h2></div>
+    <p class="sec-desc">These are little actions the system runs on its own at set moments — before a command, after an edit, when a session ends. The point is that Claude can't forget or skip them. This is how you turn "please remember to…" into a rule that just happens.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">before publishing code</span></div>
+        <h3>Don't let me publish broken code</h3>
+        <p>Right before code gets published, it runs the tests. If they fail, the publish is blocked and it shows me why. It quietly skips projects that don't have tests, so it's safe to leave on everywhere.</p>
+        <p class="why">Why it's worth it: I publish directly without a review step, so this is the safety net that keeps broken code from going out.</p>
+        <div class="start"><b>Start:</b> add a check that runs your test command before publishing and stops if it fails.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">blocks the wrong tool</span></div>
+        <h3>Steer it away from the wrong approach</h3>
+        <p>A check that <i>blocks</i> the wrong tool and points at the right one. Mine forces all browser work onto my always-on browser and stops it from popping a throwaway window on my laptop — with an easy override for the rare real exception.</p>
+        <p class="why">Why it's worth it: AI tends to drift toward the easy-but-wrong option. A blocking check makes the right path the only path.</p>
+        <div class="start"><b>Start:</b> write a check that spots the wrong command and refuses it with a note about what to do instead.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">after an edit</span></div>
+        <h3>Tidy up and nudge automatically</h3>
+        <p>After every file edit, it auto-formats the code so everything stays neat. After publishing a project that's set up to deploy, it reminds me to deploy. Just conveniences — nothing gets blocked.</p>
+        <p class="why">Why it's worth it: small, friction-free wins. Consistent formatting with zero thought, and no more forgetting the last step.</p>
+        <div class="start"><b>Start:</b> add an auto-format step that runs after edits in projects that use a formatter.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">when a session ends</span></div>
+        <h3>Handle the loose ends after a session</h3>
+        <p>When I finish working in certain areas, it nudges me to update the docs. And when a session ends, it reviews what got done and ticks off the matching items on my to-do list automatically.</p>
+        <p class="why">Why it's worth it: the boring follow-through — docs, tracking — happens on its own instead of being forgotten.</p>
+        <div class="start"><b>Start:</b> the reminder is the easy one — print a "don't forget to update the docs" note when you've worked in a tracked folder.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 8 PLUMBING -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>The plumbing</h2></div>
+    <p class="sec-desc">The unglamorous pieces that make everything above safe and dependable — where passwords live, and how the automated jobs reach you.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="tag-row"><span class="tier mid"><span class="dot"></span>Project</span><span class="chip">passwords &amp; keys</span></div>
+        <h3>One safe home for passwords and keys</h3>
+        <p>All my API keys and passwords live in one secure vault (I use Google Cloud's, in the same project as the cloud programs above). A little command copies them where my code needs them and warns me if anything's out of sync. Nothing is edited by hand.</p>
+        <p class="why">Why it's worth it: dozens of jobs need keys. One trusted source beats keys scattered across scripts, and the sync check catches problems before they cause an outage.</p>
+        <div class="start"><b>Start:</b> even a single hidden, backed-out-of-git file with your keys, plus a helper to read one, is a real start. Move to a proper vault when it starts to hurt.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag-row"><span class="tier easy"><span class="dot"></span>Quick win</span><span class="chip">how it reaches you</span></div>
+        <h3>How the jobs reach you</h3>
+        <p>Scheduled jobs email me anything important, and a couple of them message my phone for things I want to catch right away. The rule: stay silent when things go fine, speak up when something's wrong. One-off checks can always ping; recurring jobs only interrupt for exceptions.</p>
+        <p class="why">Why it's worth it: automation you never hear from is automation you can't trust. But something that pings on every success just trains you to ignore it.</p>
+        <div class="start"><b>Start:</b> pick one channel — email is easiest. Wire one job to send you its result. Make failures loud and successes quiet.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p><b>How to read this:</b> start at the top and work down — it's roughly ordered by "most value for least effort." The first two sections (the rulebook and the memory) give you the bulk of the benefit for a fraction of the work. The always-on machine and Google Cloud are the deep end; they're genuinely optional and only pay off once you have recurring work worth automating.</p>
+    <p style="margin-top:14px">All of this runs on <b>Claude Code</b> (the command-line version of Claude) plus Anthropic's Claude models. Nothing here is specific to my line of work except the custom add-ons — and those are meant to be swapped out for yours. Ask me about any item and I'll walk you through it.</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+    function current() {
+      var attr = root.getAttribute('data-theme');
+      if (attr) return attr;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    function render() { btn.textContent = current() === 'dark' ? '☀ light' : '☽ dark'; }
+    render();
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      render();
+    });
+  })();
+</script>
+</body>
+</html>
